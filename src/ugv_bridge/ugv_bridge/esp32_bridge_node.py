@@ -38,6 +38,15 @@ class ESP32BridgeNode(Node):
         # 5. Bucle de Lectura Asíncrona (100 Hz)
         self.timer = self.create_timer(0.01, self.read_serial_data)
 
+        # 6. Latido hacia la ESP32 (1 Hz): le indica que la Raspberry y este
+        #    nodo ya arrancaron. Sin él, la ESP32 no permite armar la potencia
+        #    y su LED "Pi lista" sigue parpadeando (firmware/esp32_alimentacion).
+        self.heartbeat_timer = self.create_timer(1.0, self.send_heartbeat)
+
+    def send_heartbeat(self):
+        """Envía el latido {"pi":1} a la ESP32."""
+        self.ser.write(b'{"pi":1}\n')
+
     def light_callback(self, msg):
         """Atrapa comandos de luz de ROS 2 y los envía al ESP32 por Serial"""
         command = {"light": 1 if msg.data else 0}
